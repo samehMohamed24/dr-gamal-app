@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#205078">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ملفات المرضى">
+<meta name="mobile-web-app-capable" content="yes">
+<title>ملفات المرضى — د. جمال أبو السعود</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/montserrat-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/montserrat-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="splash" id="splash" hidden>
+  <img class="splash-mark" src="icons/mark.svg" alt="">
+  <div class="splash-name">د. جمال أبو السعود</div>
+  <div class="splash-spec">جراحة العظام والكسور</div>
+  <div class="splash-tag">حركة أفضل .. لحياة أجمل</div>
+</div>
+
+<header class="appbar">
+  <div class="appbar-inner">
+    <div class="appbar-brand">
+      <img class="appbar-mark" src="icons/mark.svg" alt="" width="22" height="22">
+      <span class="appbar-text">
+        <span class="appbar-title">ملفات المرضى</span>
+        <span class="appbar-sub">د. جمال أبو السعود</span>
+      </span>
+    </div>
+    <button class="iconbtn" id="btnSettings" type="button" aria-label="الإعدادات">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M19.4 13.5a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1 1.55V20a2 2 0 11-4 0v-.11a1.7 1.7 0 00-1.11-1.55 1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.7 1.7 0 00.34-1.87 1.7 1.7 0 00-1.55-1H4a2 2 0 110-4h.11A1.7 1.7 0 005.66 8.9a1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06a1.7 1.7 0 001.87.34H10a1.7 1.7 0 001-1.55V4a2 2 0 114 0v.11a1.7 1.7 0 001 1.55 1.7 1.7 0 001.87-.34l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-.34 1.87V10a1.7 1.7 0 001.55 1H20a2 2 0 110 4h-.11a1.7 1.7 0 00-1.49 1z"/></svg>
+    </button>
+    <button class="iconbtn" id="btnInfo" type="button" aria-label="النسخ الاحتياطي والمعلومات">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 17.5V20h16v-2.5"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="root" class="root" aria-live="polite">
+  <div class="boot-fallback" id="bootFallback">
+    <div class="bf-badge">•••</div>
+    <p>بيتم فتح ملفات المرضى…</p>
+    <button class="btn btn-ghost" id="btnBootRetry" type="button" onclick="location.reload()">جرّب تاني</button>
+  </div>
+</main>
+
+<script>
+/* شبكة أمان: لو أي حاجة وقعت قبل ما التطبيق يرسم، لازم المستخدم يشوف رسالة وزر بدل شاشة فاضية */
+(function () {
+  var shown = false;
+  window.__fatal = function (msg) {
+    if (shown) return;
+    shown = true;
+    try {
+      var r = document.getElementById('root');
+      if (!r) return;
+      r.innerHTML = '<div class="boot-fatal">' +
+        '<div class="bf-badge">!</div>' +
+        '<h3>التطبيق ماقدرش يفتح</h3>' +
+        '<p>ملفات المرضى محفوظة على التليفون ومفيش حاجة اتمسحت. اقفل التطبيق وافتحه تاني، ولو الكلام ده اتكرر امسحه ونزّله من جديد واستورد آخر نسخة احتياطية.</p>' +
+        '<button class="btn btn-primary" type="button" onclick="location.reload()">جرّب تاني</button>' +
+        '<div class="bf-msg">' + String(msg || '').slice(0, 180) + '</div>' +
+        '</div>';
+      var b = document.getElementById('actionbar'); if (b) b.innerHTML = '';
+    } catch (e) {}
+  };
+  window.addEventListener('error', function (e) { window.__fatal(e && e.message); });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e && e.reason; window.__fatal(r && (r.message || r));
+  });
+})();
+</script>
+
+<div class="actionbar" id="actionbar"></div>
+
+<!-- patient form sheet -->
+<div class="scrim" id="sheetScrim" hidden></div>
+<section class="sheet" id="patientSheet" hidden aria-modal="true" role="dialog" aria-labelledby="sheetTitle">
+  <div class="sheet-grip"></div>
+  <h2 class="sheet-title" id="sheetTitle">مريض جديد</h2>
+  <form id="patientForm" autocomplete="off">
+    <label class="field">
+      <span class="field-label">اسم المريض</span>
+      <input class="input" name="name" id="fName" required maxlength="80" placeholder="الاسم بالكامل">
+    </label>
+    <div class="field-row">
+      <label class="field">
+        <span class="field-label">السن</span>
+        <input class="input" name="age" id="fAge" inputmode="numeric" maxlength="3" placeholder="—">
+      </label>
+      <label class="field">
+        <span class="field-label">التليفون</span>
+        <input class="input" name="phone" id="fPhone" inputmode="tel" maxlength="20" placeholder="اختياري">
+      </label>
+    </div>
+    <label class="field">
+      <span class="field-label">الحالة / التشخيص</span>
+      <input class="input" name="dx" id="fDx" maxlength="120" placeholder="مثال: كسر في الكوع الأيمن">
+    </label>
+    <label class="field">
+      <span class="field-label">ملاحظات</span>
+      <textarea class="input input-area" name="notes" id="fNotes" rows="2" maxlength="600" placeholder="اختياري"></textarea>
+    </label>
+    <div class="sheet-actions">
+      <button class="btn btn-ghost" type="button" id="btnCancelSheet">إلغاء</button>
+      <button class="btn btn-primary" type="submit">حفظ</button>
+    </div>
+  </form>
+</section>
+
+<!-- patient menu sheet -->
+<div class="scrim" id="menuScrim" hidden></div>
+<section class="sheet sheet-menu" id="menuSheet" hidden aria-modal="true" role="dialog" aria-labelledby="menuTitle">
+  <div class="sheet-grip"></div>
+  <h2 class="sheet-title" id="menuTitle">ملف المريض</h2>
+  <div class="menu-list" id="menuList">
+    <button type="button" class="menu-item" data-act="export">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/><path d="M12 11v5"/><path d="M9.5 13.5L12 16l2.5-2.5"/></svg>
+      <span><b>تصدير ملف المريض</b><small>صور + بيانات في ملف zip</small></span>
+    </button>
+    <button type="button" class="menu-item" data-act="edit">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+      <span><b>تعديل بيانات المريض</b><small>الاسم، السن، الحالة، التليفون</small></span>
+    </button>
+    <button type="button" class="menu-item danger" data-act="delete">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14"/><path d="M9 7V5h6v2"/><path d="M7 7l1 13h8l1-13"/></svg>
+      <span><b>حذف المريض</b><small>كل صوره وبياناته — مفيش رجوع</small></span>
+    </button>
+  </div>
+  <button class="btn btn-ghost btn-block" type="button" id="btnCloseMenu">إغلاق</button>
+</section>
+
+<!-- info sheet -->
+<div class="scrim" id="infoScrim" hidden></div>
+<section class="sheet" id="infoSheet" hidden aria-modal="true" role="dialog" aria-labelledby="infoTitle">
+  <div class="sheet-grip"></div>
+  <h2 class="sheet-title" id="infoTitle">النسخ الاحتياطي والمعلومات</h2>
+  <div class="info-block" id="infoBody"></div>
+  <div class="install-block" id="installBlock" hidden></div>
+  <div class="openwith-note" id="openWithNote"></div>
+  <div class="sheet-actions sheet-actions-col">
+    <button class="btn btn-secondary btn-block" type="button" id="btnBackupAll">تصدير نسخة احتياطية لكل المرضى</button>
+    <button class="btn btn-secondary btn-block" type="button" id="btnImport">استيراد نسخة احتياطية</button>
+    <button class="btn btn-ghost btn-block" type="button" id="btnCloseInfo">إغلاق</button>
+  </div>
+</section>
+
+<!-- backup: choose protection -->
+<div class="scrim" id="bkScrim" hidden></div>
+<section class="sheet" id="bkSheet" hidden aria-modal="true" role="dialog" aria-labelledby="bkTitle">
+  <div class="sheet-grip"></div>
+  <h2 class="sheet-title" id="bkTitle">نسخة احتياطية</h2>
+  <div class="info-note">النسخة المحمية بتتقفل بكلمة سر بتكتبها انت. من غير كلمة السر الملف مفتوح لأي حد يلاقيه — فيه أسماء المرضى والتشخيصات والتليفونات والصور.</div>
+  <label class="field"><span class="field-label">كلمة سر النسخة</span>
+    <input class="input" id="bkPw" type="password" autocomplete="new-password" placeholder="٦ حروف على الأقل" dir="ltr"></label>
+  <label class="field"><span class="field-label">تأكيد كلمة السر</span>
+    <input class="input" id="bkPw2" type="password" autocomplete="new-password" placeholder="اكتبها تاني" dir="ltr"></label>
+  <div class="pin-err" id="bkErr" style="color:#C0392B;min-height:18px"></div>
+  <div class="sheet-actions sheet-actions-col">
+    <button class="btn btn-primary btn-block" type="button" id="btnBackupProtected">اعمل نسخة محمية بكلمة سر</button>
+    <button class="btn btn-ghost btn-block" type="button" id="btnBackupPlain">نسخة عادية — مش محمية</button>
+    <button class="btn btn-ghost btn-block" type="button" id="btnBackupCancel">إلغاء</button>
+  </div>
+  <div class="info-note">لو نسيت كلمة سر النسخة، مفيش طريقة تفتحها. احفظها في مكان تعرفه.</div>
+</section>
+
+<!-- import: password for a protected backup -->
+<div class="scrim" id="pwScrim" hidden></div>
+<section class="sheet" id="pwSheet" hidden aria-modal="true" role="dialog" aria-labelledby="pwTitle">
+  <div class="sheet-grip"></div>
+  <h2 class="sheet-title" id="pwTitle">النسخة دي محمية بكلمة سر</h2>
+  <div class="info-note" id="pwFile"></div>
+  <label class="field"><span class="field-label">كلمة سر النسخة</span>
+    <input class="input" id="pwInput" type="password" autocomplete="off" dir="ltr"></label>
+  <div class="pin-err" id="pwErr" style="color:#C0392B;min-height:18px"></div>
+  <div class="sheet-actions sheet-actions-col">
+    <button class="btn btn-primary btn-block" type="button" id="btnPwOpen">افتح النسخة</button>
+    <button class="btn btn-ghost btn-block" type="button" id="btnPwCancel">إلغاء</button>
+  </div>
+</section>
+
+<!-- import: duplicate names -->
+<div class="scrim" id="dupScrim" hidden></div>
+<section class="sheet" id="dupSheet" hidden aria-modal="true" role="dialog" aria-labelledby="dupTitle">
+  <div class="sheet-grip"></div>
+  <h2 class="sheet-title" id="dupTitle">فيه ملفات موجودة بالفعل</h2>
+  <div class="info-block" id="dupBody"></div>
+  <div class="sheet-actions sheet-actions-col">
+    <button class="btn btn-primary btn-block" type="button" id="btnDupMerge">ادمج في الملفات الموجودة</button>
+    <button class="btn btn-secondary btn-block" type="button" id="btnDupNew">اعملهم ملفات جديدة</button>
+    <button class="btn btn-ghost btn-block" type="button" id="btnDupCancel">إلغاء</button>
+  </div>
+</section>
+
+<!-- import: result -->
+<div class="scrim" id="resultScrim" hidden></div>
+<section class="sheet" id="resultSheet" hidden aria-modal="true" role="dialog" aria-labelledby="resultTitle">
+  <div class="sheet-grip"></div>
+  <h2 class="sheet-title" id="resultTitle">نتيجة الاستيراد</h2>
+  <div class="info-block" id="resultBody"></div>
+  <div class="sheet-actions sheet-actions-col">
+    <button class="btn btn-primary btn-block" type="button" id="btnCloseResult">تمام</button>
+  </div>
+</section>
+
+<!-- incoming file: confirm before writing -->
+<div class="scrim" id="confirmScrim" hidden></div>
+<section class="sheet" id="confirmSheet" hidden aria-modal="true" role="dialog" aria-labelledby="confirmTitle">
+  <div class="sheet-grip"></div>
+  <h2 class="sheet-title" id="confirmTitle">نسخة احتياطية وصلت</h2>
+  <div class="info-block" id="confirmBody"></div>
+  <div class="sheet-actions sheet-actions-col">
+    <button class="btn btn-primary btn-block" type="button" id="btnConfirmImport">استيراد</button>
+    <button class="btn btn-ghost btn-block" type="button" id="btnCancelConfirm">إلغاء</button>
+  </div>
+</section>
+
+<!-- forgot pin -->
+<div class="scrim" id="forgotScrim" hidden></div>
+<section class="sheet" id="forgotSheet" hidden aria-modal="true" role="dialog" aria-labelledby="forgotTitle">
+  <div class="sheet-grip"></div>
+  <h2 class="sheet-title" id="forgotTitle">نسيت الرقم السري</h2>
+  <div class="info-block">
+    <div class="info-note">ملفات المرضى مشفّرة بالرقم السري، ومفيش طريقة تفتحها من غيره — لا إحنا ولا أي حد. ده اللي بيخلي أي حد يلاقي التليفون مايشوفش مرضاك.</div>
+    <div class="info-note">لو عندك نسخة احتياطية طلعت من التطبيق (الملف المحمي بكلمة سر، أو ملف zip عادي): امسح التطبيق وأعد تثبيته، وبعدها استورد الملف — لو كانت محمية هيسألك على كلمة السر بتاعتها، وبعدها كل المرضى والصور هترجع زي ما هي.</div>
+    <div class="info-note">مفيش نسخة احتياطية؟ للأسف البيانات مش هتقدر تتفتح تاني.</div>
+  </div>
+  <div class="sheet-actions sheet-actions-col">
+    <button class="btn btn-danger btn-block" type="button" id="btnHardReset">مسح التطبيق وإعادة التعيين</button>
+    <button class="btn btn-ghost btn-block" type="button" id="btnCloseForgot">رجوع</button>
+  </div>
+</section>
+
+<!-- photo viewer -->
+<div class="viewer" id="viewer" hidden>
+  <div class="viewer-top">
+    <button class="iconbtn iconbtn-light" id="btnViewerClose" type="button" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="viewer-meta">
+      <span id="viewerDate"></span>
+      <span class="viewer-count" id="viewerCount"></span>
+    </div>
+    <button class="iconbtn iconbtn-light" id="btnViewerMenu" type="button" aria-label="خيارات">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></svg>
+    </button>
+  </div>
+  <div class="viewer-stage">
+    <img id="viewerImg" alt="">
+    <button class="vnav vnav-right" id="btnPrevPhoto" type="button" aria-label="الصورة السابقة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="vnav vnav-left" id="btnNextPhoto" type="button" aria-label="الصورة اللي بعدها"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  </div>
+  <div class="viewer-bottom">
+    <input class="viewer-note" id="viewerNote" maxlength="300" placeholder="ملاحظة على الصورة">
+    <div class="viewer-actions">
+      <button class="btn btn-light" id="btnViewerShare" type="button">مشاركة</button>
+      <button class="btn btn-danger-light" id="btnViewerDelete" type="button">حذف</button>
+    </div>
+  </div>
+  <div class="viewer-menu" id="viewerMenu" hidden>
+    <button type="button" data-act="save">حفظ الصورة على الجهاز</button>
+    <button type="button" data-act="rotate">تدوير الصورة</button>
+  </div>
+</div>
+
+<input type="file" id="fileImport" accept=".zip,.gpbackup,application/zip,application/x-zip-compressed,application/octet-stream" hidden>
+<input type="file" id="fileCamera" accept="image/*" capture="environment" multiple hidden>
+<input type="file" id="fileGallery" accept="image/*" multiple hidden>
+<div class="pin" id="pinScreen" hidden>
+  <div class="pin-inner">
+    <button class="pin-x" id="pinCancel" type="button" hidden>إلغاء</button>
+    <img class="pin-mark" src="icons/mark.svg" alt="">
+    <div class="pin-name">ملفات المرضى</div>
+    <div class="pin-sub">د. جمال أبو السعود</div>
+    <div class="pin-title" id="pinTitle">ادخل الرقم السري</div>
+    <div class="pin-dots" id="pinDots"></div>
+    <div class="pin-err" id="pinErr"></div>
+    <div class="pin-pad" id="pinPad">
+      <button type="button" data-k="1">1</button>
+      <button type="button" data-k="2">2</button>
+      <button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button>
+      <button type="button" data-k="5">5</button>
+      <button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button>
+      <button type="button" data-k="8">8</button>
+      <button type="button" data-k="9">9</button>
+      <button type="button" data-k="del" class="pin-del">⌫</button>
+      <button type="button" data-k="0">0</button>
+      <button type="button" data-k="ok" id="pinOk" class="pin-ok" disabled>تم</button>
+    </div>
+    <button class="pin-forgot" id="pinForgot" type="button">نسيت الرقم؟</button>
+  </div>
+</div>
+
+<div class="drop-overlay" id="dropOverlay" hidden><div class="drop-inner">اسقط ملف النسخة الاحتياطية هنا</div></div>
+<div class="toast" id="toast" hidden></div>
+<div class="saving" id="saving" hidden><span class="spinner"></span><span id="savingText">جاري الحفظ…</span></div>
+
+<script src="app.js"></script>
+</body>
+</html>
